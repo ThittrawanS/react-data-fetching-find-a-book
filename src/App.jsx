@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
 import "./App.css";
 
+// หน่วง 500 มิลลิวินาที ตามเทคนิค debounce ในบทความ
+// ถ้าผู้ใช้ยังพิมพ์อยู่ จะไม่ยิง request ถี่ ๆ ไปที่เซิร์ฟเวอร์
+const SEARCH_DELAY = 500;
+
 function App() {
   // คำที่ผู้ใช้พิมพ์ในช่องค้นหา เริ่มต้นเป็นค่าว่าง
   const [searchText, setSearchText] = useState("");
@@ -54,10 +58,14 @@ function App() {
       }
     };
 
-    findBooks();
+    // ตั้งเวลารอ ถ้ามีการพิมพ์อักษรใหม่ก่อนครบเวลา ตัว cleanup ด้านล่างจะยกเลิก timer นี้
+    const timer = setTimeout(() => {
+      findBooks();
+    }, SEARCH_DELAY);
 
-    // ฟังก์ชันนี้รันก่อนรอบถัดไป หรือตอนคอมโพเนนต์ถูกเอาออก
+    // ยกเลิก timer ที่ยังไม่ยิง และทิ้งผลของ request เก่า
     return () => {
+      clearTimeout(timer);
       ignore = true;
     };
   }, [searchText]);
