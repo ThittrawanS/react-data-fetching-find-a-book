@@ -26,11 +26,10 @@ function App() {
     let ignore = false;
 
     const findBooks = async () => {
-      // เซิร์ฟเวอร์นี้คือ Open Library ใช้แทน Google Books ที่โควต้าเต็มอยู่
-      // q คือคำที่ผู้ใช้พิมพ์, limit=10 คือขอมาแค่ 10 เล่ม
+      // ใส่คำที่ผู้ใช้พิมพ์ลงใน q ของ Open Library
       const url = `https://openlibrary.org/search.json?q=${encodeURIComponent(
         searchText
-      )}&limit=10`;
+      )}`;
 
       try {
         const response = await fetch(url);
