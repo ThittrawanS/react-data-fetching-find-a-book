@@ -4,7 +4,7 @@ import "./App.css";
 function App() {
   // คำที่ผู้ใช้พิมพ์ในช่องค้นหา เริ่มต้นเป็นค่าว่าง
   const [searchText, setSearchText] = useState("");
-  // รายชื่อหนังสือที่ได้จาก Google เริ่มต้นเป็นลิสต์ว่าง
+  // รายชื่อหนังสือที่ได้จากเซิร์ฟเวอร์ เริ่มต้นเป็นลิสต์ว่าง
   const [books, setBooks] = useState([]);
   // ข้อความเมื่อเรียกเซิร์ฟเวอร์ไม่สำเร็จ จะโชว์ก็ต่อเมื่อมีปัญหา
   const [errorMessage, setErrorMessage] = useState("");
@@ -22,11 +22,11 @@ function App() {
     let ignore = false;
 
     const findBooks = async () => {
-      // ใส่คำค้นหาลงใน q ตาม endpoint ของโจทย์
-      // encodeURIComponent แปลงช่องว่างและอักขระพิเศษให้เป็น URL ที่ถูกต้อง
-      const url = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(
+      // เซิร์ฟเวอร์นี้คือ Open Library ใช้แทน Google Books ที่โควต้าเต็มอยู่
+      // q คือคำที่ผู้ใช้พิมพ์, limit=10 คือขอมาแค่ 10 เล่ม
+      const url = `https://openlibrary.org/search.json?q=${encodeURIComponent(
         searchText
-      )}`;
+      )}&limit=10`;
 
       try {
         const response = await fetch(url);
@@ -37,15 +37,15 @@ function App() {
         }
 
         // ถ้าเซิร์ฟเวอร์ตอบว่าพลาด จะไม่มีรายชื่อหนังสือกลับมา
-        if (!response.ok || data.error) {
+        if (!response.ok) {
           setBooks([]);
           setErrorMessage("ค้นหาไม่สำเร็จในตอนนี้ ลองใหม่อีกครั้ง");
           return;
         }
 
-        // ชื่อหนังสืออยู่ใน data.items ถ้าไม่เจอเล่มไหนให้เป็นลิสต์ว่าง
+        // รายชื่อหนังสืออยู่ใน data.docs แต่ละเล่มมี title กับ key
         setErrorMessage("");
-        setBooks(data.items ?? []);
+        setBooks(data.docs ?? []);
       } catch {
         if (!ignore) {
           setBooks([]);
@@ -77,7 +77,7 @@ function App() {
       {errorMessage ? <p>{errorMessage}</p> : null}
       <ul>
         {books.map((book) => (
-          <li key={book.id}>{book.volumeInfo.title}</li>
+          <li key={book.key}>{book.title}</li>
         ))}
       </ul>
     </div>
